@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/allitally/wikipedia-era-benchmark/schema/question.schema.json",
+  "title": "Wikipedia era benchmark question",
+  "type": "object",
+  "required": [
+    "schema_version", "id", "era", "target_date", "domain", "prompt", "answer",
+    "accepted_answers", "multiple_choice", "known_from", "candidate_score",
+    "source", "attribution", "review"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "id": {"type": "string", "pattern": "^(meiji|taisho|showa|heisei|reiwa)-[0-9]{4}$"},
+    "era": {"enum": ["meiji", "taisho", "showa", "heisei", "reiwa"]},
+    "target_date": {"type": "string", "format": "date"},
+    "domain": {"enum": ["history", "geography", "science", "culture", "society"]},
+    "prompt": {"type": "string", "minLength": 1},
+    "answer": {"type": "string", "minLength": 1},
+    "accepted_answers": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "multiple_choice": {
+      "type": "object",
+      "required": ["prompt", "choices", "answer_index"],
+      "properties": {
+        "prompt": {"type": "string"},
+        "choices": {"type": "array", "minItems": 4, "maxItems": 4, "uniqueItems": true, "items": {"type": "string"}},
+        "answer_index": {"type": "integer", "minimum": 0, "maximum": 3}
+      },
+      "additionalProperties": false
+    },
+    "known_from": {"type": "string", "format": "date"},
+    "candidate_score": {"type": "number", "minimum": 0, "maximum": 1},
+    "source": {
+      "type": "object",
+      "required": ["title", "page_id", "revision_id", "revision_timestamp", "url", "license"]
+    },
+    "attribution": {
+      "type": "object",
+      "required": ["text", "license", "url", "revision_id"]
+    },
+    "review": {
+      "type": "object",
+      "required": ["reviewer_1", "reviewer_2", "status"],
+      "properties": {
+        "reviewer_1": {"type": ["string", "null"]},
+        "reviewer_2": {"type": ["string", "null"]},
+        "status": {"enum": ["pending", "changes_requested", "approved"]}
+      }
+    }
+  },
+  "additionalProperties": false
+}
